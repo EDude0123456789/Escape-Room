@@ -23,7 +23,8 @@ A 3D escape room and mountain maze game made in Unity, published as a website yo
 2. **Built the game for WebGL.** Unity's WebGL platform compiles the game to WebAssembly and JavaScript, which browsers can run without plugins. I added a small editor script (`Assets/Editor/WebGLBuilder.cs`) that adds a **Web > Build Game for Website** menu, so one click builds the game into `docs/game/`.
 3. **Made the build work on GitHub Pages.** Unity compresses WebGL files, and normally the web server tells the browser so with a `Content-Encoding` header. GitHub Pages can't set that header, so I turned on Unity's **Decompression Fallback** (with Gzip compression). The game then unpacks its own files in the browser.
 4. **Wrote a website around the game.** The `docs/` folder has four pages: Home, Play, How to Play and About. The Play page loads the Unity build in an `<iframe>` and has a full-screen button that toggles full screen on and off. Unity's page has its own full-screen button, but inside the iframe it crashed with `InvalidStateError`, because the page was already full screen. `docs/js/site.js` hides Unity's button once the game loads. That fix lives in the site rather than in `docs/game/`, so it survives every rebuild.
-5. **Published with GitHub Pages.** In the repository settings, GitHub Pages serves the `docs/` folder of the `main` branch. Every push updates the live site.
+5. **Hid the Quit button on the web.** A browser game can't close itself, so Unity's `Application.Quit()` does nothing there. `Assets/Scripts/HideQuitOnWeb.cs` hides the Quit button only in the WebGL build (players just close the tab). It finds the button by name or label when each scene loads, so it needs no setup in the scenes. The Editor and desktop builds still show the button.
+6. **Published with GitHub Pages.** In the repository settings, GitHub Pages serves the `docs/` folder of the `main` branch. Every push updates the live site.
 
 ### Problems I ran into
 
@@ -85,7 +86,7 @@ Find four items and solve four puzzles before the timer runs out to escape the l
 
 ## Credits
 
-- Game design, programming and website: YOUR NAME
+- Game design, programming and website: Eli Martin
 - Character models and animations: [Mixamo](https://www.mixamo.com/) (Remy, Lola, The Boss)
 - Engine: [Unity](https://unity.com/). Lodge model: made in [Blender](https://www.blender.org/)
 - Sounds and trees: made for this project
