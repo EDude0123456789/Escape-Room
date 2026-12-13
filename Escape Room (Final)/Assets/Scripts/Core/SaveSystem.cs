@@ -25,7 +25,8 @@ public class SaveData
 }
 
 // Saves SaveData as JSON, encrypted with AES so the file can't be
-// casually opened and edited in a text editor. A SHA-256 checksum of
+// casually opened and edited in a text editor (on the web build it is
+// kept in PlayerPrefs instead of a file; see WriteBytes below). A SHA-256 checksum of
 // the JSON is stored with it; if the file was tampered with, the
 // checksum won't match and the save falls back to factory defaults.
 public static class SaveSystem
@@ -53,7 +54,7 @@ public static class SaveSystem
             string json = JsonUtility.ToJson(data);
             Envelope env = new Envelope { json = json, checksum = Hash(json) };
             byte[] encrypted = Encrypt(JsonUtility.ToJson(env));
-            File.WriteAllBytes(SavePath, encrypted);
+            WriteBytes(encrypted);
         }
         catch (Exception e)
         {
@@ -63,12 +64,12 @@ public static class SaveSystem
 
     public static SaveData Load()
     {
-        if (!File.Exists(SavePath))
+        if (!SaveExists())
             return new SaveData();
 
         try
         {
-            string envJson = Decrypt(File.ReadAllBytes(SavePath));
+            string envJson = Decrypt(ReadBytes());
             Envelope env = JsonUtility.FromJson<Envelope>(envJson);
 
             if (env == null || env.checksum != Hash(env.json))
@@ -88,8 +89,51 @@ public static class SaveSystem
 
     public static void Delete()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PlayerPrefs.DeleteKey(WebKey);
+        PlayerPrefs.Save();
+#else
         if (File.Exists(SavePath))
             File.Delete(SavePath);
+#endif
+    }
+
+    // ---------- Where the bytes live ----------
+    // Desktop/Editor: an encrypted file in persistentDataPath.
+    // Web build: browsers have no real disk. Unity fakes persistentDataPath
+    // in memory and only copies it to the browser's storage now and then,
+    // so a refresh right after saving lost the save. PlayerPrefs on WebGL
+    // are written straight to the browser's IndexedDB when
+    // PlayerPrefs.Save() is called, so the same encrypted bytes are stored
+    // there instead (as Base64 text).
+    const string WebKey = "escape_save";
+
+    static void WriteBytes(byte[] bytes)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PlayerPrefs.SetString(WebKey, Convert.ToBase64String(bytes));
+        PlayerPrefs.Save();
+#else
+        File.WriteAllBytes(SavePath, bytes);
+#endif
+    }
+
+    static byte[] ReadBytes()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return Convert.FromBase64String(PlayerPrefs.GetString(WebKey, ""));
+#else
+        return File.ReadAllBytes(SavePath);
+#endif
+    }
+
+    static bool SaveExists()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return PlayerPrefs.HasKey(WebKey);
+#else
+        return File.Exists(SavePath);
+#endif
     }
 
     static byte[] Encrypt(string plain)
