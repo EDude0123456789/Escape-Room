@@ -47,6 +47,7 @@ const fullscreenBtn = document.querySelector("#fullscreen-btn");
 if (player && canvas) {
   const loading = document.querySelector("#game-loading");
   const log = (msg) => console.info("[site] " + msg);
+  let game = null; // the running Unity game, once it has started
 
   // Our button toggles full screen on and off.
   if (fullscreenBtn) {
@@ -113,7 +114,8 @@ if (player && canvas) {
     script.onload = () => {
       createUnityInstance(canvas, build.config, (progress) => {
         if (loading) loading.textContent = "Loading the lodge... " + Math.round(progress * 100) + "%";
-      }).then(() => {
+      }).then((instance) => {
+        game = instance;
         if (loading) loading.hidden = true;
         canvas.focus();
       }).catch((err) => {
@@ -137,6 +139,7 @@ if (player && canvas) {
     const original = Element.prototype.requestPointerLock;
     if (!original) return;
     let wantsLock = null; // element the game wants to lock, until it's locked
+    let gameUnlocking = false; // true while the game itself is releasing the mouse
 
     Element.prototype.requestPointerLock = function (...args) {
       wantsLock = this;
@@ -154,8 +157,19 @@ if (player && canvas) {
     // Locked: nothing left to do. (Pressing Esc later unlocks it, and that
     // must not re-lock on the next click, or the pause menu can't be used.)
     document.addEventListener("pointerlockchange", () => {
-      if (document.pointerLockElement) wantsLock = null;
-      log(document.pointerLockElement ? "mouse locked" : "mouse unlocked");
+      if (document.pointerLockElement) {
+        wantsLock = null;
+        log("mouse locked");
+        return;
+      }
+      log("mouse unlocked");
+      // The browser let go of the mouse by itself, almost always because the
+      // player pressed Esc. The browser keeps that Esc press for itself, so
+      // tell the game to open its pause menu (otherwise it takes two presses).
+      if (!gameUnlocking && game) {
+        try { game.SendMessage("GameHUD", "BrowserReleasedMouse"); } catch (e) { /* no HUD in this scene */ }
+      }
+      gameUnlocking = false;
     });
     document.addEventListener("pointerlockerror", () => log("mouse lock refused (pointerlockerror)"));
 
@@ -164,6 +178,7 @@ if (player && canvas) {
     if (originalExit) {
       Document.prototype.exitPointerLock = function (...args) {
         if (wantsLock || document.pointerLockElement) log("game unlocked the mouse");
+        if (document.pointerLockElement) gameUnlocking = true;
         wantsLock = null;
         return originalExit.apply(this, args);
       };
