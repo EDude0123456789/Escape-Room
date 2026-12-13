@@ -1,6 +1,9 @@
 # The Locked Lodge
 
+## Links
 **Play it here:** https://edude0123456789.github.io/Escape-Room/
+- [Part 1 Gameplay](https://montana.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=6de3e9c1-ad7f-4595-95f3-b51e006af076)
+- [Part 2 Gameplay](https://montana.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=52998ff2-dc4b-4131-939c-b51e006af4a6)
 
 A 3D escape room and mountain maze game made in Unity, published as a website you can play in the browser.
 
