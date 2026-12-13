@@ -67,13 +67,73 @@ if (frame && fullscreenBtn) {
     }
   }
 
+  // When a scene loads, the game locks the mouse (Cursor.lockState = Locked).
+  // Browsers only allow that right after a click or key press, and a scene
+  // loads a moment after the Play click, so the browser refuses. Unity turns
+  // that refusal into an error pop-up, and the pop-up also kicks the page out
+  // of full screen. Here we quietly catch the refusal instead, and lock the
+  // mouse on the player's next click inside the game.
+  function makePointerLockSafe() {
+    try {
+      const win = frame.contentWindow;
+      if (!win || !win.Element || win.location.href === "about:blank") return;
+
+      const proto = win.Element.prototype;
+      const original = proto.requestPointerLock;
+      if (!original || original.isSiteSafe) return; // missing, or already done
+      let retryTarget = null; // element that still wants the lock
+
+      proto.requestPointerLock = function (...args) {
+        const target = this;
+        try {
+          const result = original.apply(target, args);
+          if (result && typeof result.catch === "function") {
+            result.catch(() => { retryTarget = target; });
+          }
+          return result;
+        } catch (e) {
+          retryTarget = target; // older browsers throw instead
+        }
+      };
+      proto.requestPointerLock.isSiteSafe = true;
+
+      // Lock worked, or the game unlocked on purpose: stop retrying.
+      win.document.addEventListener("pointerlockchange", () => {
+        if (win.document.pointerLockElement) retryTarget = null;
+      });
+      const originalExit = win.Document.prototype.exitPointerLock;
+      if (originalExit) {
+        win.Document.prototype.exitPointerLock = function (...args) {
+          retryTarget = null;
+          return originalExit.apply(this, args);
+        };
+      }
+
+      // The next click in the game is a user gesture, so the lock is allowed.
+      win.document.addEventListener("mousedown", () => {
+        if (retryTarget && !win.document.pointerLockElement) {
+          const target = retryTarget;
+          retryTarget = null;
+          target.requestPointerLock();
+        }
+      }, true);
+    } catch (e) {
+      // Different origin: nothing we can change.
+    }
+  }
+
+  function patchGame() {
+    hideUnityFullscreenButton();
+    makePointerLockSafe();
+  }
+
   // Give keyboard focus to the game once it loads so WASD works right away
   frame.addEventListener("load", () => {
-    hideUnityFullscreenButton();
+    patchGame();
     frame.focus();
   });
   if (frame.contentDocument && frame.contentDocument.readyState === "complete") {
-    hideUnityFullscreenButton();
+    patchGame();
   }
 }
 
