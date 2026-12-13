@@ -28,7 +28,8 @@ A 3D escape room and mountain maze game made in Unity, published as a website yo
 
 ### Problems I ran into
 
-- *(Fill in anything that went wrong and how you fixed it. Professors like this section. Examples: the game loaded to a blank screen until decompression fallback was on; the mouse got stuck in the game until I pressed Esc; the Quit button does nothing in a browser.)*
+- **Full screen crashed the game.** The Play page has a Full screen button, but Unity's own page inside the iframe has one too. Clicking Unity's button while the page was already full screen stopped the game with `InvalidStateError: The object is in an invalid state.` A page that is already full screen can't ask to go full screen again from inside an iframe. I fixed it in `docs/js/site.js`: once the game loads, the script hides Unity's button, and the site's button now toggles full screen on and off. Because the fix is in the site and not in `docs/game/`, rebuilding the game doesn't undo it.
+- **The Quit button made no sense in a browser.** `Application.Quit()` does nothing in WebGL, because a web page can't close its own tab, so clicking Quit did nothing. I added `HideQuitOnWeb.cs`, which hides the Quit button only in the web build, and changed the Play page to tell players to just close the tab.
 
 ## Website features
 
