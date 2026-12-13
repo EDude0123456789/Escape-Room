@@ -80,7 +80,7 @@ Find four items and solve four puzzles before the timer runs out to escape the l
 │   ├── images/           Screenshots
 │   └── game/             Unity WebGL build (made by Web > Build Game for Website)
 ├── Escape Room (Final)/  The Unity project (Assets, Packages, ProjectSettings)
-├── YOUR-BLENDER-FOLDER/  Blender model of the lodge
+├── Blender Files/        Blender models of the lodge and props
 ├── .gitignore
 └── .gitattributes
 ```
