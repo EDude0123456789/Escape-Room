@@ -31,6 +31,8 @@ A 3D escape room and mountain maze game made in Unity, published as a website yo
 - **Full screen crashed the game.** The Play page has a Full screen button, but Unity's own page inside the iframe has one too. Clicking Unity's button while the page was already full screen stopped the game with `InvalidStateError: The object is in an invalid state.` A page that is already full screen can't ask to go full screen again from inside an iframe. I fixed it in `docs/js/site.js`: once the game loads, the script hides Unity's button, and the site's button now toggles full screen on and off. Because the fix is in the site and not in `docs/game/`, rebuilding the game doesn't undo it.
 - **The Quit button made no sense in a browser.** `Application.Quit()` does nothing in WebGL, because a web page can't close its own tab, so clicking Quit did nothing. I added `HideQuitOnWeb.cs`, which hides the Quit button only in the web build, and changed the Play page to tell players to just close the tab.
 - **Clicking Play crashed the game and left full screen.** When the lodge scene loaded, the game locked the mouse (`Cursor.lockState = CursorLockMode.Locked`). Browsers only let a page lock the mouse right after a click or key press, and the scene finishes loading a moment after the Play click, so the browser refused with `NotAllowedError: Pointer lock requires a user gesture`. Unity showed that as an error pop-up, and the pop-up also pushed the page out of full screen. I fixed it in `docs/js/site.js`: it catches the browser's refusal so no error appears, then locks the mouse on the next click inside the game. My first version of the fix only retried when the browser rejected the lock with an error, but Safari-based browsers report it differently, so the mouse never locked and I couldn't look around. Now the script remembers every lock request until the lock actually happens, whichever way the browser says no. Like the full screen fix, it lives in the site, so it needed no Unity rebuild.
+- **`git push` wouldn't take my password.** GitHub stopped accepting account passwords for Git over HTTPS, so pushing the Unity project failed at the password prompt. The fix was to sign in with a personal access token (GitHub Settings > Developer settings > Personal access tokens) and paste it where Git asks for the password. macOS Keychain remembers it after that.
+- **Unity build files ended up in my first commit.** Building for the web made Unity write Burst output to `Escape Room (Final)/Data/`, and my IDE made a `.slnx` file and a `mono_crash` log. None of them are part of the game, and Unity remakes them, so I removed them from the repository and added them to `.gitignore`.
 
 ## Website features
 
@@ -73,9 +75,8 @@ Find four items and solve four puzzles before the timer runs out to escape the l
 │   ├── js/site.js
 │   ├── images/           Screenshots
 │   └── game/             Unity WebGL build (made by Web > Build Game for Website)
-├── YOUR-UNITY-FOLDER/    The Unity project (Assets, Packages, ProjectSettings)
+├── Escape Room (Final)/  The Unity project (Assets, Packages, ProjectSettings)
 ├── YOUR-BLENDER-FOLDER/  Blender model of the lodge
-├── unity-editor-script/  WebGLBuilder.cs, until it moves into the Unity project's Assets/Editor/
 ├── .gitignore
 └── .gitattributes
 ```
@@ -83,7 +84,7 @@ Find four items and solve four puzzles before the timer runs out to escape the l
 ## Run it yourself
 
 - **Play online:** use the link at the top.
-- **Open the Unity project:** clone this repo and open the Unity folder in Unity Hub (Unity version YOUR-UNITY-VERSION).
+- **Open the Unity project:** clone this repo and open the `Escape Room (Final)` folder in Unity Hub (Unity 6000.5.10f1).
 - **Preview the website locally:** a WebGL game won't load from a double-clicked file. From the `docs/` folder run `python3 -m http.server 8000`, then open http://localhost:8000.
 
 ## Credits
