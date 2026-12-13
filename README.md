@@ -85,7 +85,7 @@ Find four items and solve four puzzles before the timer runs out to escape the l
 
 ## Credits
 
-- Game design, programming and website: YOUR NAME
+- Game design, programming and website: Eli Martin
 - Character models and animations: [Mixamo](https://www.mixamo.com/) (Remy, Lola, The Boss)
 - Engine: [Unity](https://unity.com/). Lodge model: made in [Blender](https://www.blender.org/)
 - Sounds and trees: made for this project
