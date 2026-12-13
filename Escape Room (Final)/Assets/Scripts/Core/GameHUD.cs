@@ -120,6 +120,18 @@ public class GameHUD : MonoBehaviour
         ignoreEscUntil = Time.unscaledTime + 0.3f;
     }
 
+    // Called by the website when the browser leaves full screen by itself
+    // (Esc), not from the site's Full screen button. Outdoors the mouse is
+    // never locked, so this is the only sign the player pressed Esc. In the
+    // lodge both this and BrowserReleasedMouse can arrive; the second one
+    // sees the menu already open and does nothing.
+    public void BrowserLeftFullscreen()
+    {
+        if (ModalOpen) return;
+        SetPaused(true);
+        ignoreEscUntil = Time.unscaledTime + 0.3f;
+    }
+
     public void SetPrompt(string text)
     {
         promptText.text = text ?? "";
