@@ -37,15 +37,44 @@ if (lightbox) {
 const frame = document.querySelector("#game-frame");
 const fullscreenBtn = document.querySelector("#fullscreen-btn");
 if (frame && fullscreenBtn) {
+  const player = frame.parentElement;
+
+  // Our button toggles full screen on and off.
   fullscreenBtn.addEventListener("click", () => {
-    const player = frame.parentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
     if (player.requestFullscreen) player.requestFullscreen();
     else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
     frame.focus();
   });
 
+  // Unity's page has its own full screen button. Inside our iframe it throws
+  // "InvalidStateError" (the page is already full screen), so hide it and
+  // use ours. Done here, not in docs/game, so it survives every rebuild.
+  function hideUnityFullscreenButton() {
+    try {
+      const doc = frame.contentDocument;
+      if (!doc || !doc.head || doc.getElementById("site-overrides")) return;
+      const style = doc.createElement("style");
+      style.id = "site-overrides";
+      style.textContent = "#unity-fullscreen-button { display: none !important; }";
+      doc.head.appendChild(style);
+    } catch (e) {
+      // Different origin: nothing we can change.
+    }
+  }
+
   // Give keyboard focus to the game once it loads so WASD works right away
-  frame.addEventListener("load", () => frame.focus());
+  frame.addEventListener("load", () => {
+    hideUnityFullscreenButton();
+    frame.focus();
+  });
+  if (frame.contentDocument && frame.contentDocument.readyState === "complete") {
+    hideUnityFullscreenButton();
+  }
 }
 
 // 4. Footer year
