@@ -97,14 +97,20 @@ if (frame && fullscreenBtn) {
       if (!original || original.isSiteSafe) return; // missing, or already done
       let wantsLock = null; // element the game wants to lock, until it's locked
 
+      // Messages starting with [site] show in the browser's JavaScript
+      // console, to help track down mouse lock problems.
+      const log = (msg) => console.info("[site] " + msg);
+
       proto.requestPointerLock = function (...args) {
         wantsLock = this;
         try {
           const result = original.apply(this, args);
-          if (result && typeof result.catch === "function") result.catch(() => {});
+          if (result && typeof result.catch === "function") {
+            result.catch((e) => log("mouse lock refused (" + (e && e.name) + "), will retry on the next click"));
+          }
           return result;
         } catch (e) {
-          // Refused: we'll try again on the next click.
+          log("mouse lock refused (" + (e && e.name) + "), will retry on the next click");
         }
       };
       proto.requestPointerLock.isSiteSafe = true;
@@ -113,12 +119,15 @@ if (frame && fullscreenBtn) {
       // must not re-lock on the next click, or the pause menu can't be used.)
       doc.addEventListener("pointerlockchange", () => {
         if (doc.pointerLockElement) wantsLock = null;
+        log(doc.pointerLockElement ? "mouse locked" : "mouse unlocked");
       });
+      doc.addEventListener("pointerlockerror", () => log("mouse lock refused (pointerlockerror)"));
 
       // The game unlocked on purpose (menu, pause): stop trying to lock.
       const originalExit = win.Document.prototype.exitPointerLock;
       if (originalExit) {
         win.Document.prototype.exitPointerLock = function (...args) {
+          if (wantsLock || doc.pointerLockElement) log("game unlocked the mouse");
           wantsLock = null;
           return originalExit.apply(this, args);
         };
@@ -126,7 +135,10 @@ if (frame && fullscreenBtn) {
 
       // The next click in the game is a user gesture, so the lock is allowed.
       doc.addEventListener("mousedown", () => {
-        if (wantsLock && !doc.pointerLockElement) wantsLock.requestPointerLock();
+        if (wantsLock && !doc.pointerLockElement) {
+          log("click in the game: asking for the mouse lock again");
+          wantsLock.requestPointerLock();
+        }
       }, true);
     } catch (e) {
       // Different origin: nothing we can change.
