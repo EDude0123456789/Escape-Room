@@ -49,10 +49,13 @@ if (player && canvas) {
   const log = (msg) => console.info("[site] " + msg);
   let game = null; // the running Unity game, once it has started
 
+  let siteLeavingFullscreen = false; // true while our own button exits full screen
+
   // Our button toggles full screen on and off.
   if (fullscreenBtn) {
     fullscreenBtn.addEventListener("click", () => {
       if (document.fullscreenElement || document.webkitFullscreenElement) {
+        siteLeavingFullscreen = true;
         if (document.exitFullscreen) document.exitFullscreen();
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         return;
@@ -63,6 +66,20 @@ if (player && canvas) {
     });
   }
   canvas.addEventListener("mousedown", () => canvas.focus());
+
+  // In the outdoor area the mouse is never locked, so Esc only leaves full
+  // screen, and the browser keeps that key press from the game. When full
+  // screen ends by itself (not from our button), tell the game to pause so
+  // one Esc press is enough there too.
+  const onFullscreenChange = () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    if (!siteLeavingFullscreen && game) {
+      try { game.SendMessage("GameHUD", "BrowserLeftFullscreen"); } catch (e) { /* no HUD in this scene */ }
+    }
+    siteLeavingFullscreen = false;
+  };
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
 
   makePointerLockSafe();
   startGame();
