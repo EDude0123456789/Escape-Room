@@ -33,78 +33,112 @@ if (lightbox) {
   });
 }
 
-// 3. Game page: fullscreen button and a "still loading?" hint
-const frame = document.querySelector("#game-frame");
+// 3. Game page: loads the Unity game straight into the Play page.
+//
+// The game used to sit in an <iframe> showing Unity's own page (game/index.html).
+// Safari refuses to lock the mouse inside an iframe (WrongDocumentError), so
+// the cursor could still wander to the Dock. Now the Play page reads the file
+// names from Unity's page and starts the game on its own <canvas>, so the game
+// is part of the top page and the mouse lock works. Nothing here needs to
+// change when the game is rebuilt.
+const player = document.querySelector("#player");
+const canvas = document.querySelector("#game-canvas");
 const fullscreenBtn = document.querySelector("#fullscreen-btn");
-if (frame && fullscreenBtn) {
-  const player = frame.parentElement;
+if (player && canvas) {
+  const loading = document.querySelector("#game-loading");
+  const log = (msg) => console.info("[site] " + msg);
 
   // Our button toggles full screen on and off.
-  fullscreenBtn.addEventListener("click", () => {
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-      if (document.exitFullscreen) document.exitFullscreen();
-      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener("click", () => {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        return;
+      }
+      if (player.requestFullscreen) player.requestFullscreen();
+      else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
+      canvas.focus();
+    });
+  }
+  canvas.addEventListener("mousedown", () => canvas.focus());
+
+  makePointerLockSafe();
+  startGame();
+
+  // Reads Unity's generated page to find the build's file names and settings.
+  async function readBuildConfig() {
+    const res = await fetch("game/index.html", { cache: "no-cache" });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const buildUrl = (html.match(/var\s+buildUrl\s*=\s*"([^"]*)"/) || [])[1];
+    const loader = (html.match(/loaderUrl\s*=\s*buildUrl\s*\+\s*"([^"]+)"/) || [])[1];
+    if (buildUrl === undefined || !loader) return null; // still the placeholder page
+
+    const config = {};
+    for (const m of html.matchAll(/(\w+Url)\s*:\s*buildUrl\s*\+\s*"([^"]+)"/g)) {
+      config[m[1]] = "game/" + buildUrl + m[2];
+    }
+    for (const m of html.matchAll(/(companyName|productName|productVersion)\s*:\s*"([^"]*)"/g)) {
+      config[m[1]] = m[2];
+    }
+    config.streamingAssetsUrl = "game/StreamingAssets";
+    return { loaderUrl: "game/" + buildUrl + loader, config };
+  }
+
+  async function startGame() {
+    let build = null;
+    try { build = await readBuildConfig(); } catch (e) { /* fall through */ }
+
+    if (!build) {
+      // No WebGL build yet: show the placeholder page instead.
+      const frame = document.createElement("iframe");
+      frame.src = "game/index.html";
+      frame.title = "The Locked Lodge game";
+      canvas.replaceWith(frame);
+      if (loading) loading.hidden = true;
       return;
     }
-    if (player.requestFullscreen) player.requestFullscreen();
-    else if (player.webkitRequestFullscreen) player.webkitRequestFullscreen();
-    frame.focus();
-  });
 
-  // Unity's page has its own full screen button. Inside our iframe it throws
-  // "InvalidStateError" (the page is already full screen), so hide it and
-  // use ours. Done here, not in docs/game, so it survives every rebuild.
-  function hideUnityFullscreenButton() {
-    try {
-      const doc = frame.contentDocument;
-      if (!doc || !doc.head || doc.getElementById("site-overrides")) return;
-      const style = doc.createElement("style");
-      style.id = "site-overrides";
-      // Also make the game fill the whole frame. Unity's page draws a fixed
-      // 1280x720 game with a footer under it, which left black borders
-      // (most visible in full screen).
-      style.textContent = [
-        "html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }",
-        "#unity-container, #unity-container.unity-desktop { position: fixed !important; inset: 0 !important;",
-        "  left: 0 !important; top: 0 !important; transform: none !important; width: 100% !important; height: 100% !important; }",
-        "#unity-canvas { width: 100% !important; height: 100% !important; display: block; }",
-        "#unity-footer, #unity-fullscreen-button { display: none !important; }",
-      ].join("\n");
-      doc.head.appendChild(style);
-    } catch (e) {
-      // Different origin: nothing we can change.
-    }
+    // Render at 1 pixel per CSS pixel. On Retina screens the default is 2,
+    // which draws 4 times as many pixels and made the game stutter.
+    build.config.devicePixelRatio = 1;
+    build.config.showBanner = (msg, type) => {
+      if (type === "error") console.error("[game] " + msg);
+      else console.warn("[game] " + msg);
+    };
+
+    const script = document.createElement("script");
+    script.src = build.loaderUrl;
+    script.onload = () => {
+      createUnityInstance(canvas, build.config, (progress) => {
+        if (loading) loading.textContent = "Loading the lodge... " + Math.round(progress * 100) + "%";
+      }).then(() => {
+        if (loading) loading.hidden = true;
+        canvas.focus();
+      }).catch((err) => {
+        if (loading) loading.textContent = "The game couldn't start: " + err;
+      });
+    };
+    script.onerror = () => { if (loading) loading.textContent = "The game files couldn't be loaded."; };
+    document.body.appendChild(script);
+    log("loading " + build.loaderUrl);
   }
 
   // When a scene loads, the game locks the mouse (Cursor.lockState = Locked).
   // Browsers only allow that right after a click or key press, and a scene
-  // loads a moment after the Play click, so the browser refuses. Unity turns
-  // that refusal into an error pop-up, and the pop-up also kicks the page out
-  // of full screen. Here we quietly catch the refusal instead, and lock the
-  // mouse on the player's next click inside the game.
-  //
-  // Browsers report a refusal in different ways (a rejected promise, a thrown
-  // error, or only a "pointerlockerror" event in Safari), so we don't wait for
-  // the refusal: every lock request is remembered until the lock really happens.
-  //
-  // This function is not run here: its text is copied into a <script> inside
-  // the game's page and runs there. Safari refuses a mouse lock that is asked
-  // for by code from another page (WrongDocumentError), so the helper has to
-  // live in the game's own page.
-  function gamePagePointerLockHelper() {
-    if (window.__sitePointerLockHelper) return;
-    window.__sitePointerLockHelper = true;
-
-    const proto = Element.prototype;
-    const original = proto.requestPointerLock;
+  // loads a moment after the Play click, so the browser refuses, and Unity
+  // turns the refusal into an error pop-up that also exits full screen. This
+  // catches the refusal and locks the mouse on the player's next click.
+  // Every lock request is remembered until the lock really happens, because
+  // browsers report a refusal in different ways (a rejected promise, a thrown
+  // error, or only a "pointerlockerror" event in Safari).
+  function makePointerLockSafe() {
+    const original = Element.prototype.requestPointerLock;
     if (!original) return;
     let wantsLock = null; // element the game wants to lock, until it's locked
 
-    // Messages starting with [site] show in the browser's JavaScript
-    // console, to help track down mouse lock problems.
-    const log = (msg) => console.info("[site] " + msg);
-
-    proto.requestPointerLock = function (...args) {
+    Element.prototype.requestPointerLock = function (...args) {
       wantsLock = this;
       try {
         const result = original.apply(this, args);
@@ -136,40 +170,12 @@ if (frame && fullscreenBtn) {
     }
 
     // The next click in the game is a user gesture, so the lock is allowed.
-    document.addEventListener("mousedown", () => {
+    canvas.addEventListener("mousedown", () => {
       if (wantsLock && !document.pointerLockElement) {
         log("click in the game: asking for the mouse lock again");
         wantsLock.requestPointerLock();
       }
     }, true);
-  }
-
-  // Puts the helper above into the game's page.
-  function makePointerLockSafe() {
-    try {
-      const win = frame.contentWindow;
-      if (!win || win.location.href === "about:blank" || win.__sitePointerLockHelper) return;
-      const doc = win.document;
-      const script = doc.createElement("script");
-      script.textContent = "(" + gamePagePointerLockHelper.toString() + ")();";
-      (doc.head || doc.documentElement).appendChild(script);
-    } catch (e) {
-      // Different origin: nothing we can change.
-    }
-  }
-
-  function patchGame() {
-    hideUnityFullscreenButton();
-    makePointerLockSafe();
-  }
-
-  // Give keyboard focus to the game once it loads so WASD works right away
-  frame.addEventListener("load", () => {
-    patchGame();
-    frame.focus();
-  });
-  if (frame.contentDocument && frame.contentDocument.readyState === "complete") {
-    patchGame();
   }
 }
 

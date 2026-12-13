@@ -37,9 +37,10 @@
         <p><strong>Heads up:</strong> this game needs a keyboard and mouse. It is best played on a laptop or desktop computer.</p>
       </div>
 
-      <div class="player">
-        <!-- Unity's WebGL build lives in docs/game/. See STEPS.md for how to make it. -->
-        <iframe id="game-frame" src="game/index.html" title="The Locked Lodge game" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen></iframe>
+      <div class="player" id="player">
+        <!-- js/site.js starts the Unity WebGL build from docs/game/ on this canvas. See STEPS.md for how to make the build. -->
+        <canvas id="game-canvas" tabindex="-1" aria-label="The Locked Lodge game"></canvas>
+        <p class="game-loading" id="game-loading" aria-live="polite">Loading the lodge...</p>
       </div>
 
       <div class="player-bar">
