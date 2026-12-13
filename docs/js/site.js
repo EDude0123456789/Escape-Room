@@ -60,7 +60,16 @@ if (frame && fullscreenBtn) {
       if (!doc || !doc.head || doc.getElementById("site-overrides")) return;
       const style = doc.createElement("style");
       style.id = "site-overrides";
-      style.textContent = "#unity-fullscreen-button { display: none !important; }";
+      // Also make the game fill the whole frame. Unity's page draws a fixed
+      // 1280x720 game with a footer under it, which left black borders
+      // (most visible in full screen).
+      style.textContent = [
+        "html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }",
+        "#unity-container, #unity-container.unity-desktop { position: fixed !important; inset: 0 !important;",
+        "  left: 0 !important; top: 0 !important; transform: none !important; width: 100% !important; height: 100% !important; }",
+        "#unity-canvas { width: 100% !important; height: 100% !important; display: block; }",
+        "#unity-footer, #unity-fullscreen-button { display: none !important; }",
+      ].join("\n");
       doc.head.appendChild(style);
     } catch (e) {
       // Different origin: nothing we can change.
