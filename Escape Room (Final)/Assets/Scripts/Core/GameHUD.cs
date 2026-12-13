@@ -69,7 +69,7 @@ public class GameHUD : MonoBehaviour
         Keyboard kb = Keyboard.current;
         if (kb != null)
         {
-            if (kb.escapeKey.wasPressedThisFrame)
+            if (kb.escapeKey.wasPressedThisFrame && Time.unscaledTime >= ignoreEscUntil)
             {
                 if (modalRoot.gameObject.activeSelf) CloseModal();
                 else SetPaused(!paused);
@@ -105,6 +105,20 @@ public class GameHUD : MonoBehaviour
     }
 
     // ---------- Public API ----------
+
+    float ignoreEscUntil;
+
+    // Called by the website (docs/js/site.js) when the browser lets go of the
+    // mouse by itself. In a browser, the first Esc press is used by the
+    // browser to release the mouse (and leave full screen), so the game never
+    // sees it. Opening the pause menu here means one Esc press is enough.
+    public void BrowserReleasedMouse()
+    {
+        if (!firstPerson || ModalOpen || inventoryMode) return;
+        SetPaused(true);
+        // If the game does see that same Esc press, don't let it close the menu again.
+        ignoreEscUntil = Time.unscaledTime + 0.3f;
+    }
 
     public void SetPrompt(string text)
     {
