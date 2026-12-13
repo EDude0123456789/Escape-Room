@@ -2,7 +2,7 @@
 // In a browser, Application.Quit() does nothing, so players just close the tab.
 //
 // No setup needed: this runs by itself when the game starts and again in every
-// scene that loads, so it keeps working after Escape Room > Build All Scenes
+// scene that loads (a few checks in the first 2 seconds), so it keeps working after Escape Room > Build All Scenes
 // regenerates the scenes. In the Unity Editor and desktop builds nothing changes.
 //
 // A button is treated as a Quit button if its GameObject is named "Quit",
@@ -24,19 +24,28 @@ public class HideQuitOnWeb : MonoBehaviour
         runner.AddComponent<HideQuitOnWeb>();
     }
 
+    // Menus are built in Awake/Start, so a few checks right after each scene
+    // loads are enough. (Searching every second for the whole game could cause
+    // a small hitch each time, so it stops once the scene has settled.)
+    float scanUntil;
     float nextScan;
 
-    void OnEnable()  { SceneManager.sceneLoaded += OnSceneLoaded; HideQuitButtons(); }
+    void OnEnable()  { SceneManager.sceneLoaded += OnSceneLoaded; StartScans(); }
     void OnDisable() { SceneManager.sceneLoaded -= OnSceneLoaded; }
 
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode) => HideQuitButtons();
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode) => StartScans();
 
-    // Menus that are built by code a moment after the scene loads are caught
-    // by checking again once a second. It only looks at Buttons, so it's cheap.
+    void StartScans()
+    {
+        HideQuitButtons();
+        scanUntil = Time.unscaledTime + 2f;
+        nextScan = Time.unscaledTime + 0.5f;
+    }
+
     void Update()
     {
-        if (Time.unscaledTime < nextScan) return;
-        nextScan = Time.unscaledTime + 1f;
+        if (Time.unscaledTime > scanUntil || Time.unscaledTime < nextScan) return;
+        nextScan = Time.unscaledTime + 0.5f;
         HideQuitButtons();
     }
 

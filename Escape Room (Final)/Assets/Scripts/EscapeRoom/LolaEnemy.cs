@@ -254,12 +254,16 @@ public class LolaEnemy : MonoBehaviour
         return Mathf.Abs(hit.position.y - to.position.y) < 0.6f;
     }
 
+    // Reused every frame so the sight check makes no garbage (garbage
+    // collection pauses showed up as lag spikes in the web build).
+    static readonly RaycastHit[] sightHits = new RaycastHit[32];
+
     bool Clear(Vector3 from, Transform target, Vector3 to)
     {
-        RaycastHit[] hits = Physics.RaycastAll(from, to - from, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore);
-        foreach (RaycastHit h in hits)
+        int n = Physics.RaycastNonAlloc(from, to - from, sightHits, Vector3.Distance(from, to), ~0, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
         {
-            Transform t = h.collider.transform;
+            Transform t = sightHits[i].collider.transform;
             if (t.IsChildOf(target) || t.IsChildOf(transform)) continue;
             return false;
         }
