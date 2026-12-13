@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About | The Locked Lodge</title>
+  <meta name="description" content="How The Locked Lodge was made, and how it was brought to the web.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">The Locked Lodge</a>
+      <nav aria-label="Main">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="nav-list">Menu</button>
+        <ul class="nav-list" id="nav-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="play.html">Play</a></li>
+        <li><a href="how-to-play.html">How to Play</a></li>
+        <li><a href="about.html" aria-current="page">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>About this project</h1>
+        <p>Who made it, what it was made with, and how a Unity game ended up on a website.</p>
+      </div>
+
+      <section>
+        <h2>Where the game came from</h2>
+        <p>The Locked Lodge was first built as my final project for <strong>CSCI 204: Game Programming</strong> at MSU (Fall 2026). That course covered the game itself: the 3D lodge modeled in Blender, the puzzles, the characters and animation, the maze built with Unity Terrain, and the saving system.</p>
+        <p>With my Web Development professor's permission, I reused the finished game for my <strong>CSCI 331: Web Development</strong> final project. The new work for this course is everything around the game: this website, putting the game in a web browser, and the GitHub repository that hosts it all.</p>
+      </section>
+
+      <section>
+        <h2>How it got onto the web</h2>
+        <ol class="steps">
+          <li><strong>WebGL build.</strong> Unity can export a game as WebGL, which turns it into WebAssembly and JavaScript that any modern browser can run.</li>
+          <li><strong>Settings for GitHub Pages.</strong> GitHub Pages cannot tell the browser that files are compressed, so the build uses Unity's <em>decompression fallback</em>. The game unpacks its own files in the browser.</li>
+          <li><strong>A website around the game.</strong> I wrote these pages by hand with HTML, CSS and a little JavaScript. The Play page embeds the Unity build in an <code>&lt;iframe&gt;</code>.</li>
+          <li><strong>Hosting.</strong> The whole Unity project and website live in one GitHub repository. GitHub Pages publishes the <code>docs</code> folder as this site.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Built with</h2>
+        <div class="cards">
+          <article class="card"><h3>Unity</h3><p>Game engine, Terrain, NavMesh, Cinemachine and Timeline.</p></article>
+          <article class="card"><h3>Blender</h3><p>The lodge model.</p></article>
+          <article class="card"><h3>Mixamo</h3><p>Character models and animations.</p></article>
+          <article class="card"><h3>HTML, CSS, JavaScript</h3><p>This website, with no frameworks.</p></article>
+          <article class="card"><h3>Git and GitHub Pages</h3><p>Version control and free hosting.</p></article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; <span id="year">2026</span> YOUR NAME. Made in Unity, published with GitHub Pages.</p>
+      <p><a href="https://github.com/EDude0123456789/Escape-Room">Source code on GitHub</a></p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

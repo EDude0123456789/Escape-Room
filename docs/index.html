@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Locked Lodge | Escape Room & Mountain Maze</title>
+  <meta name="description" content="Play The Locked Lodge, a 3D escape room and mountain maze game made in Unity, right in your browser.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">The Locked Lodge</a>
+      <nav aria-label="Main">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="nav-list">Menu</button>
+        <ul class="nav-list" id="nav-list">
+        <li><a href="index.html" aria-current="page">Home</a></li>
+        <li><a href="play.html">Play</a></li>
+        <li><a href="how-to-play.html">How to Play</a></li>
+        <li><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div>
+        <h1>The Locked Lodge</h1>
+        <p class="tagline">Solve four puzzles to escape a mountain lodge before the clock runs out, then find your way through a maze and send a smoke signal for help.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="play.html">Play in your browser</a>
+          <a class="btn" href="how-to-play.html">How to play</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap grid-2">
+        <div>
+          <h2>Level 1: Escape the lodge</h2>
+          <p>You wake up locked inside a log cabin with a fireplace, a kitchen and a balcony. Search every corner in first person, collect four hidden items, and use them to crack four puzzles: a lamp cipher, a code hidden in the hearth, a stove sequence and a fuse box.</p>
+          <p>A timer counts down the whole time. If it hits zero, your progress is wiped and you start over.</p>
+        </div>
+        <img class="shot" src="images/lodge-fusebox.jpg" alt="The fuse box puzzle: a 3 by 3 grid of switches, some lit yellow" width="1280" height="720" loading="lazy">
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap grid-2">
+        <img class="shot" src="images/maze-walking.jpg" alt="Remy running along a dirt path between pine trees, with a minimap in the corner" width="1280" height="720" loading="lazy">
+        <div>
+          <h2>Level 2: The mountain maze</h2>
+          <p>Escape the lodge and the view switches to third person. Click to guide Remy through a maze of cliffs, a ravine and a bridge. Gather firewood, avoid the person patrolling the paths, and light the factory furnace so the smokestack can signal for rescue.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Features</h2>
+        <div class="cards">
+          <article class="card"><h3>Four real puzzles</h3><p>Each puzzle needs reasoning, like reading a cipher or finding a pattern, not just finding a key.</p></article>
+          <article class="card"><h3>Two ways to play</h3><p>First-person exploring inside, then click-to-move with a follow camera and a minimap outside.</p></article>
+          <article class="card"><h3>Characters that react</h3><p>A friendly helper gives clues inside the lodge, and someone patrols the maze outside.</p></article>
+          <article class="card"><h3>Saves your progress</h3><p>Unlocked levels, your inventory and the music setting are saved between visits.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Screenshots</h2>
+        <div class="gallery">
+          <figure><button type="button"><img src="images/lodge-overview.jpg" alt="The inside of the log cabin lodge at night, with a fireplace and stairs" width="1280" height="720" loading="lazy"></button><figcaption>The lodge, with its fireplace, stairs and balcony.</figcaption></figure>
+          <figure><button type="button"><img src="images/lodge-inventory.jpg" alt="The inventory bar showing collected items" width="1280" height="720" loading="lazy"></button><figcaption>Items you find go into your inventory.</figcaption></figure>
+          <figure><button type="button"><img src="images/lodge-helper.jpg" alt="A character in a red cap and glasses smiling at the player" width="1280" height="720" loading="lazy"></button><figcaption>Your helper inside the lodge.</figcaption></figure>
+          <figure><button type="button"><img src="images/maze-ending.jpg" alt="Remy sitting on a chair next to a glowing furnace" width="1280" height="720" loading="lazy"></button><figcaption>The ending, after the furnace is lit.</figcaption></figure>
+          <figure><button type="button"><img src="images/victory.jpg" alt="The You Win screen with Main Menu and Play Again buttons" width="1280" height="720" loading="lazy"></button><figcaption>The smoke signal worked.</figcaption></figure>
+          <figure><button type="button"><img src="images/menu-controls.jpg" alt="The in-game controls panel" width="1280" height="720" loading="lazy"></button><figcaption>The in-game controls screen.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="lightbox" aria-label="Screenshot viewer">
+      <button class="close" type="button" aria-label="Close">&times;</button>
+      <img src="" alt="">
+      <p></p>
+    </dialog>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; <span id="year">2026</span> YOUR NAME. Made in Unity, published with GitHub Pages.</p>
+      <p><a href="https://github.com/EDude0123456789/Escape-Room">Source code on GitHub</a></p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

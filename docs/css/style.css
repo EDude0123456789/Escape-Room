@@ -1,0 +1,194 @@
+/* ==========================================================
+   The Locked Lodge - site styles
+   Colors are taken from the game's own menu (amber on dark wood)
+   ========================================================== */
+:root {
+  --bg: #15110e;
+  --bg-raised: #221b16;
+  --panel: #2c231c;
+  --border: #4a3a2c;
+  --text: #ece3d6;
+  --muted: #b5a690;
+  --accent: #ffc861;
+  --accent-dark: #c98f2a;
+  --night: #1d2340;
+  --radius: 10px;
+  --max: 1100px;
+  font-size: 100%;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); }
+a:hover, a:focus-visible { color: #fff; }
+
+h1, h2, h3 { line-height: 1.2; font-weight: 800; letter-spacing: 0.01em; }
+h1 { font-size: clamp(2.2rem, 6vw, 4rem); color: var(--accent); margin: 0 0 0.5rem; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--accent); }
+
+.wrap { width: min(100% - 2rem, var(--max)); margin-inline: auto; }
+
+.skip-link {
+  position: absolute; left: -999px; top: 0;
+  background: var(--accent); color: #000; padding: 0.5rem 1rem; z-index: 100;
+}
+.skip-link:focus { left: 1rem; }
+
+/* ---------- Header / nav ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(21, 17, 14, 0.92);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+.site-header .wrap {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 64px; gap: 1rem;
+}
+.logo {
+  font-weight: 900; font-size: 1.2rem; text-decoration: none;
+  color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.nav-toggle {
+  display: none; background: none; border: 1px solid var(--border);
+  color: var(--text); font-size: 1rem; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer;
+}
+.nav-list { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0; }
+.nav-list a {
+  display: block; padding: 0.5rem 0.9rem; border-radius: 6px;
+  color: var(--text); text-decoration: none; font-weight: 600;
+}
+.nav-list a:hover, .nav-list a:focus-visible { background: var(--panel); color: var(--accent); }
+.nav-list a[aria-current="page"] { color: var(--accent); background: var(--panel); }
+
+@media (max-width: 700px) {
+  .nav-toggle { display: block; }
+  .nav-list {
+    display: none; position: absolute; top: 64px; left: 0; right: 0;
+    flex-direction: column; background: var(--bg-raised);
+    border-bottom: 1px solid var(--border); padding: 0.5rem 1rem 1rem;
+  }
+  .nav-list.open { display: flex; }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block; padding: 0.8rem 1.6rem; border-radius: 8px;
+  font-weight: 700; text-decoration: none; border: 1px solid var(--accent-dark);
+  background: #4b3a26; color: var(--text); cursor: pointer; font-size: 1rem;
+  transition: background 0.15s, transform 0.15s;
+}
+.btn:hover, .btn:focus-visible { background: #6a512f; color: #fff; transform: translateY(-1px); }
+.btn-primary { background: var(--accent); color: #1a1208; border-color: var(--accent); }
+.btn-primary:hover, .btn-primary:focus-visible { background: #ffd98f; color: #000; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; min-height: 78vh; display: grid; place-items: center;
+  text-align: center; padding: 4rem 1rem;
+  background:
+    linear-gradient(180deg, rgba(21,17,14,0.35) 0%, rgba(21,17,14,0.85) 75%, var(--bg) 100%),
+    url("../images/lodge-overview.jpg") center / cover no-repeat;
+}
+.hero p.tagline { font-size: clamp(1.1rem, 2.5vw, 1.4rem); color: var(--text); max-width: 40rem; margin: 0 auto 2rem; }
+.hero .actions { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+
+/* ---------- Sections ---------- */
+section { padding: 3.5rem 0; }
+.page-head { padding: 3rem 0 1rem; }
+.page-head p { color: var(--muted); max-width: 45rem; }
+
+.grid-2 { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: center; }
+.cards { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem;
+}
+.card h3 { margin-top: 0; color: var(--accent); }
+.card p { margin-bottom: 0; color: var(--muted); }
+
+.shot { border-radius: var(--radius); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+/* ---------- Gallery + lightbox ---------- */
+.gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.gallery figure { margin: 0; }
+.gallery button {
+  padding: 0; border: 1px solid var(--border); border-radius: var(--radius);
+  background: none; cursor: zoom-in; overflow: hidden; width: 100%;
+}
+.gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform 0.25s; }
+.gallery button:hover img, .gallery button:focus-visible img { transform: scale(1.05); }
+.gallery figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.4rem; }
+
+.lightbox {
+  border: none; padding: 0; background: transparent; max-width: 95vw; max-height: 95vh;
+}
+.lightbox::backdrop { background: rgba(0,0,0,0.85); }
+.lightbox img { max-height: 85vh; border-radius: var(--radius); }
+.lightbox p { text-align: center; color: var(--text); margin: 0.5rem 0 0; }
+.lightbox .close {
+  position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(0,0,0,0.6);
+  color: #fff; border: none; font-size: 1.5rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; cursor: pointer;
+}
+
+/* ---------- Game player ---------- */
+.player {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  background: #000; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.player-bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-top: 1rem; }
+.notice {
+  background: var(--night); border-left: 4px solid var(--accent);
+  padding: 1rem 1.25rem; border-radius: 6px; margin: 1.5rem 0;
+}
+.notice p { margin: 0.25rem 0; }
+.mobile-warning { display: none; }
+@media (max-width: 800px), (pointer: coarse) {
+  .mobile-warning { display: block; }
+}
+
+/* ---------- Tables (controls) ---------- */
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 2rem; background: var(--panel); border-radius: var(--radius); overflow: hidden; }
+caption { text-align: left; font-weight: 800; color: var(--accent); font-size: 1.2rem; padding: 0 0 0.5rem; }
+th, td { text-align: left; padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); }
+th { background: #3a2e24; color: var(--accent); }
+tr:last-child td { border-bottom: none; }
+kbd {
+  display: inline-block; padding: 0.1rem 0.45rem; border: 1px solid var(--border);
+  border-bottom-width: 3px; border-radius: 5px; background: var(--bg-raised);
+  font-family: ui-monospace, Menlo, monospace; font-size: 0.9em;
+}
+
+/* ---------- Steps list ---------- */
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps li {
+  counter-increment: step; position: relative; padding: 0 0 1.25rem 3.25rem;
+}
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: 0;
+  width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: #1a1208; font-weight: 800;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  border-top: 1px solid var(--border); padding: 2rem 0; margin-top: 2rem;
+  color: var(--muted); font-size: 0.9rem;
+}
+.site-footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

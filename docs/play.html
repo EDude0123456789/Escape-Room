@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play | The Locked Lodge</title>
+  <meta name="description" content="Play The Locked Lodge in your web browser. No download needed.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">The Locked Lodge</a>
+      <nav aria-label="Main">
+        <button class="nav-toggle" aria-expanded="false" aria-controls="nav-list">Menu</button>
+        <ul class="nav-list" id="nav-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="play.html" aria-current="page">Play</a></li>
+        <li><a href="how-to-play.html">How to Play</a></li>
+        <li><a href="about.html">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <div class="page-head">
+        <h1>Play</h1>
+        <p>The game runs right in your browser. The first load can take a minute because the whole 3D game downloads. After that your browser keeps a copy, so it starts faster.</p>
+      </div>
+
+      <div class="notice mobile-warning" role="note">
+        <p><strong>Heads up:</strong> this game needs a keyboard and mouse. It is best played on a laptop or desktop computer.</p>
+      </div>
+
+      <div class="player">
+        <!-- Unity's WebGL build lives in docs/game/. See STEPS.md for how to make it. -->
+        <iframe id="game-frame" src="game/index.html" title="The Locked Lodge game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+      </div>
+
+      <div class="player-bar">
+        <p>Click inside the game first so it gets your keyboard and mouse.</p>
+        <button class="btn btn-primary" id="fullscreen-btn" type="button">Full screen</button>
+      </div>
+
+      <div class="notice">
+        <p><strong>Good to know</strong></p>
+        <p>Press <kbd>Esc</kbd> to free your mouse from the game. Press it again to open the pause menu.</p>
+        <p>The Quit button does nothing on the web. Just close the tab when you are done.</p>
+        <p>Your progress saves in this browser. Using a different browser or a private window starts a fresh game.</p>
+        <p>New to the game? Read <a href="how-to-play.html">How to Play</a> first.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>&copy; <span id="year">2026</span> YOUR NAME. Made in Unity, published with GitHub Pages.</p>
+      <p><a href="https://github.com/EDude0123456789/Escape-Room">Source code on GitHub</a></p>
+    </div>
+  </footer>
+
+  <script src="js/site.js"></script>
+</body>
+</html>

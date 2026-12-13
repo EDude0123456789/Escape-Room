@@ -1,2 +1,91 @@
-# Escape-Room
-Escape Room made using Unity and Blender
+# The Locked Lodge
+
+**Play it here:** https://edude0123456789.github.io/Escape-Room/
+
+A 3D escape room and mountain maze game made in Unity, published as a website you can play in the browser.
+
+![The lodge](docs/images/lodge-overview.jpg)
+
+## About this project (reused from another course)
+
+**This game was not originally made for Web Development.** I built The Locked Lodge as my final project for **CSCI 204: Game Programming** (Fall 2026). My **CSCI 331: Web Development** professor approved reusing it for this course's final project, on the condition that this README explains that and how I did it.
+
+| Made for Game Programming (CSCI 204) | New work for Web Development (CSCI 331) |
+| --- | --- |
+| The Unity game: lodge model (Blender), four puzzles, characters and animation, the Terrain maze, saving, menus, sound | The website in `docs/` (HTML, CSS, JavaScript, written by hand) |
+| | Exporting the game as a WebGL build that runs in a browser |
+| | Setting the build up to work on GitHub Pages |
+| | This GitHub repository and hosting with GitHub Pages |
+
+## How I put the game on the web
+
+1. **Set up the repository.** I put the whole project (the Unity project, the Blender files and the website) in one Git repository. A Unity `.gitignore` keeps out the large folders Unity rebuilds on its own, like `Library/` and `Temp/`.
+2. **Built the game for WebGL.** Unity's WebGL platform compiles the game to WebAssembly and JavaScript, which browsers can run without plugins. I added a small editor script (`Assets/Editor/WebGLBuilder.cs`) that adds a **Web > Build Game for Website** menu, so one click builds the game into `docs/game/`.
+3. **Made the build work on GitHub Pages.** Unity compresses WebGL files, and normally the web server tells the browser so with a `Content-Encoding` header. GitHub Pages can't set that header, so I turned on Unity's **Decompression Fallback** (with Gzip compression). The game then unpacks its own files in the browser.
+4. **Wrote a website around the game.** The `docs/` folder has four pages: Home, Play, How to Play and About. The Play page loads the Unity build in an `<iframe>` and has a full-screen button.
+5. **Published with GitHub Pages.** In the repository settings, GitHub Pages serves the `docs/` folder of the `main` branch. Every push updates the live site.
+
+### Problems I ran into
+
+- *(Fill in anything that went wrong and how you fixed it. Professors like this section. Examples: the game loaded to a blank screen until decompression fallback was on; the mouse got stuck in the game until I pressed Esc; the Quit button does nothing in a browser.)*
+
+## Website features
+
+- Responsive layout that works on phones and desktops, with a menu button on small screens
+- Screenshot gallery with a pop-up viewer built on the HTML `<dialog>` element
+- Embedded game with a full-screen button
+- Accessible: skip link, alt text on every image, keyboard-friendly navigation, reduced-motion support
+- No frameworks or libraries, just HTML, CSS and JavaScript
+
+## How to play
+
+| Lodge (first person) | |
+| --- | --- |
+| Move | WASD or arrow keys |
+| Sprint | Left Shift |
+| Interact | E or left-click |
+| Inventory mode | Tab |
+| Select item | 1 to 9 |
+| Pause | Esc |
+
+| Mountain maze (third person) | |
+| --- | --- |
+| Walk | Left-click the ground |
+| Use or pick up | Left-click the object |
+| Orbit camera | Hold right mouse button and drag |
+| Zoom | Mouse wheel |
+
+Find four items and solve four puzzles before the timer runs out to escape the lodge. Then cross the maze, collect firewood and light the furnace to send a smoke signal.
+
+## Repository layout
+
+```
+.
+├── docs/                 The website (GitHub Pages serves this folder)
+│   ├── index.html        Home
+│   ├── play.html         Play page (embeds the game)
+│   ├── how-to-play.html  Controls and goals
+│   ├── about.html        About the project
+│   ├── css/style.css
+│   ├── js/site.js
+│   ├── images/           Screenshots
+│   └── game/             Unity WebGL build (made by Web > Build Game for Website)
+├── YOUR-UNITY-FOLDER/    The Unity project (Assets, Packages, ProjectSettings)
+├── YOUR-BLENDER-FOLDER/  Blender model of the lodge
+├── unity-editor-script/  WebGLBuilder.cs, until it moves into the Unity project's Assets/Editor/
+├── .gitignore
+└── .gitattributes
+```
+
+## Run it yourself
+
+- **Play online:** use the link at the top.
+- **Open the Unity project:** clone this repo and open the Unity folder in Unity Hub (Unity version YOUR-UNITY-VERSION).
+- **Preview the website locally:** a WebGL game won't load from a double-clicked file. From the `docs/` folder run `python3 -m http.server 8000`, then open http://localhost:8000.
+
+## Credits
+
+- Game design, programming and website: YOUR NAME
+- Character models and animations: [Mixamo](https://www.mixamo.com/) (Remy, Lola, The Boss)
+- Engine: [Unity](https://unity.com/). Lodge model: made in [Blender](https://www.blender.org/)
+- Sounds and trees: made for this project
