@@ -57,3 +57,11 @@ crashlytics-build.properties
 .DS_Store
 ._*
 Backup_before_optimization.tgz
+
+# Files Unity and the IDE make on their own (not part of the game)
+*.slnx
+mono_crash*.json
+# Burst output Unity writes next to the project when building for the web
+/Escape Room (Final)/Data/
+# Burst debug info from WebGL builds: never needed on the website
+*_BurstDebugInformation_DoNotShip/
