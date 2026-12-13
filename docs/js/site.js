@@ -73,51 +73,49 @@ if (frame && fullscreenBtn) {
   // that refusal into an error pop-up, and the pop-up also kicks the page out
   // of full screen. Here we quietly catch the refusal instead, and lock the
   // mouse on the player's next click inside the game.
-  //
-  // Browsers report a refusal in different ways (a rejected promise, a thrown
-  // error, or only a "pointerlockerror" event in Safari), so we don't wait for
-  // the refusal: every lock request is remembered until the lock really happens.
   function makePointerLockSafe() {
     try {
       const win = frame.contentWindow;
       if (!win || !win.Element || win.location.href === "about:blank") return;
-      const doc = win.document;
 
       const proto = win.Element.prototype;
       const original = proto.requestPointerLock;
       if (!original || original.isSiteSafe) return; // missing, or already done
-      let wantsLock = null; // element the game wants to lock, until it's locked
+      let retryTarget = null; // element that still wants the lock
 
       proto.requestPointerLock = function (...args) {
-        wantsLock = this;
+        const target = this;
         try {
-          const result = original.apply(this, args);
-          if (result && typeof result.catch === "function") result.catch(() => {});
+          const result = original.apply(target, args);
+          if (result && typeof result.catch === "function") {
+            result.catch(() => { retryTarget = target; });
+          }
           return result;
         } catch (e) {
-          // Refused: we'll try again on the next click.
+          retryTarget = target; // older browsers throw instead
         }
       };
       proto.requestPointerLock.isSiteSafe = true;
 
-      // Locked: nothing left to do. (Pressing Esc later unlocks it, and that
-      // must not re-lock on the next click, or the pause menu can't be used.)
-      doc.addEventListener("pointerlockchange", () => {
-        if (doc.pointerLockElement) wantsLock = null;
+      // Lock worked, or the game unlocked on purpose: stop retrying.
+      win.document.addEventListener("pointerlockchange", () => {
+        if (win.document.pointerLockElement) retryTarget = null;
       });
-
-      // The game unlocked on purpose (menu, pause): stop trying to lock.
       const originalExit = win.Document.prototype.exitPointerLock;
       if (originalExit) {
         win.Document.prototype.exitPointerLock = function (...args) {
-          wantsLock = null;
+          retryTarget = null;
           return originalExit.apply(this, args);
         };
       }
 
       // The next click in the game is a user gesture, so the lock is allowed.
-      doc.addEventListener("mousedown", () => {
-        if (wantsLock && !doc.pointerLockElement) wantsLock.requestPointerLock();
+      win.document.addEventListener("mousedown", () => {
+        if (retryTarget && !win.document.pointerLockElement) {
+          const target = retryTarget;
+          retryTarget = null;
+          target.requestPointerLock();
+        }
       }, true);
     } catch (e) {
       // Different origin: nothing we can change.
